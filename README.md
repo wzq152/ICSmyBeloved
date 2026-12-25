@@ -29,15 +29,15 @@ node scripts/import-chapters.mjs
 
 ## 部署到 GitHub Pages
 
-1. 在 GitHub 上新建一个**公开（Public）**仓库，例如 `ics-ink`。
+1. 在 GitHub 上新建一个**公开（Public）**仓库，例如 `ICSmyBeloved`。
 2. 推送本项目到该仓库的 `main` 分支：
    ```bash
-   git remote add origin https://github.com/<你的用户名>/ics-ink.git
+   git remote add origin https://github.com/wzq152/ICSmyBeloved.git
    git branch -M main
    git push -u origin main
    ```
 3. 打开仓库 **Settings → Pages**，在 **Build and deployment → Source** 中选择 **GitHub Actions**。
 4. 等待约 1 分钟构建完成后，即可访问：
-   `https://<你的用户名>.github.io/ics-ink/`
+   `https://wzq152.github.io/ICSmyBeloved/`
 
 > 注：`astro.config.mjs` 会自动读取 GitHub Actions 的 `GITHUB_REPOSITORY` 环境变量设置 `site` 与 `base`，无需手动改路径。

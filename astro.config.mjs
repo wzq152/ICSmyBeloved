@@ -4,8 +4,8 @@ import { defineConfig } from 'astro/config';
 const repository = process.env.GITHUB_REPOSITORY || '';
 const [ownerFromEnv, repoFromEnv] = repository.split('/');
 
-const owner = process.env.GITHUB_PAGES_OWNER || ownerFromEnv || 'wanzeqi';
-const repo = process.env.GITHUB_PAGES_REPO || repoFromEnv || 'ics-ink';
+const owner = process.env.GITHUB_PAGES_OWNER || ownerFromEnv || 'wzq152';
+const repo = process.env.GITHUB_PAGES_REPO || repoFromEnv || 'ICSmyBeloved';
 
 const isUserSite = repo.toLowerCase() === `${owner.toLowerCase()}.github.io`;
 const site = `https://${owner}.github.io`;
