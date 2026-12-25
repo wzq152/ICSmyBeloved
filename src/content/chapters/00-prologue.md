@@ -3,7 +3,7 @@ order: 0
 chapterLabel: "序章"
 labCode: "Prologue"
 title: "初见"
-subtitle: "当他多年后坐在电脑前，他会想起那个女人，想起她那双忘不了的眼睛“
+subtitle: "当他多年后坐在电脑前，他会想起那个女人，想起她那双忘不了的眼睛"
 date: "2026-09-30"
 excerpt: "“像你这样，既没有 OI 经验，又对系统一无所知的小白……这里，就是你的地狱。”"
 wordCount: 1713
