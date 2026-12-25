@@ -225,10 +225,6 @@ const nextUrl = next ? withBase(`/chapters/${next.id}/`) : '';
     </svg>
   </button>
 
-  <footer class="site-footer">
-    <p>ICS' ink · 《我怎么可能成为 ICS 的恋人，不行不行！》</p>
-  </footer>
-
   <script is:inline define:vars={{ chapterId: chapter.id, prevUrl, nextUrl }}>
     (() => {
       const PREFS_KEY = 'ics-ink:prefs';

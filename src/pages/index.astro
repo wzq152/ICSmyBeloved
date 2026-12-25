@@ -6,7 +6,6 @@ import { withBase } from '../utils/url';
 const chapters = (await getCollection('chapters')).sort((a, b) => a.data.order - b.data.order);
 const totalWords = chapters.reduce((sum, c) => sum + c.data.wordCount, 0);
 const totalMinutes = chapters.reduce((sum, c) => sum + c.data.readingMinutes, 0);
-const firstChapter = chapters[0];
 const dateRange =
   chapters.length > 0
     ? `${chapters[0].data.date.slice(0, 7)} — ${chapters[chapters.length - 1].data.date.slice(0, 7)}`
@@ -34,30 +33,20 @@ const dateRange =
   <main class="home-container">
     <section class="hero">
       <div class="hero-eyebrow">ICS Lab 连载合集</div>
-      <h1 class="hero-title">《我怎么可能成为 ICS 的恋人，不行不行！》</h1>
+      <h1 class="hero-title">
+        <span>《我怎么可能成为 ICS 的恋人，</span><span class="hero-title-break">不行不行！》</span>
+      </h1>
       <p class="hero-subtitle">
         从理教初遇到二十六页的 LabTest，九个关于位运算、拆弹、栈溢出、流水线、缓存、信号与堆空间的夜晚。
       </p>
       <div class="hero-stats">
         <span>共 {chapters.length} 篇</span>
-        <span aria-hidden="true">·</span>
+        <span class="stat-sep" aria-hidden="true">·</span>
         <span>{totalWords.toLocaleString('zh-CN')} 字</span>
-        <span aria-hidden="true">·</span>
+        <span class="stat-sep" aria-hidden="true">·</span>
         <span>预计 {totalMinutes} 分钟读完</span>
-        <span aria-hidden="true">·</span>
+        <span class="stat-sep" aria-hidden="true">·</span>
         <span>{dateRange}</span>
-      </div>
-      <div class="hero-cta-group">
-        {firstChapter && (
-          <a class="btn-primary" href={withBase(`/chapters/${firstChapter.id}/`)}>
-            <span>从序章开始阅读</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M5 12h14" />
-              <path d="m12 5 7 7-7 7" />
-            </svg>
-          </a>
-        )}
-        <a class="btn-secondary" href="#catalog">浏览目录</a>
       </div>
     </section>
 
@@ -109,11 +98,6 @@ const dateRange =
       </div>
     </section>
   </main>
-
-  <footer class="site-footer">
-    <p>ICS' ink · 为安静的长文阅读而建</p>
-    <p>支持浅色 / 护眼 / 墨黑三种主题与本地阅读进度记忆</p>
-  </footer>
 
   <script is:inline define:vars={{ chaptersMeta: chapters.map((c) => ({ id: c.id, title: c.data.title, label: c.data.chapterLabel, url: withBase(`/chapters/${c.id}/`) })) }}>
     (() => {
