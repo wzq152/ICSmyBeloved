@@ -1,0 +1,182 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../utils/url';
+
+const chapters = (await getCollection('chapters')).sort((a, b) => a.data.order - b.data.order);
+const totalWords = chapters.reduce((sum, c) => sum + c.data.wordCount, 0);
+const totalMinutes = chapters.reduce((sum, c) => sum + c.data.readingMinutes, 0);
+const firstChapter = chapters[0];
+const dateRange =
+  chapters.length > 0
+    ? `${chapters[0].data.date.slice(0, 7)} — ${chapters[chapters.length - 1].data.date.slice(0, 7)}`
+    : '';
+---
+
+<BaseLayout title="ICS' ink · 我怎么可能成为 ICS 的恋人，不行不行！">
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand-link" href={withBase('/')}>
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>ICS' ink</span>
+      </a>
+      <div class="header-actions">
+        <button class="icon-btn" id="home-theme-toggle" type="button" title="切换主题" aria-label="切换阅读主题">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+          </svg>
+          <span class="btn-text" id="home-theme-label">主题</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="home-container">
+    <section class="hero">
+      <div class="hero-eyebrow">ICS Lab 连载合集</div>
+      <h1 class="hero-title">《我怎么可能成为 ICS 的恋人，不行不行！》</h1>
+      <p class="hero-subtitle">
+        从理教初遇到二十六页的 LabTest，九个关于位运算、拆弹、栈溢出、流水线、缓存、信号与堆空间的夜晚。
+      </p>
+      <div class="hero-stats">
+        <span>共 {chapters.length} 篇</span>
+        <span aria-hidden="true">·</span>
+        <span>{totalWords.toLocaleString('zh-CN')} 字</span>
+        <span aria-hidden="true">·</span>
+        <span>预计 {totalMinutes} 分钟读完</span>
+        <span aria-hidden="true">·</span>
+        <span>{dateRange}</span>
+      </div>
+      <div class="hero-cta-group">
+        {firstChapter && (
+          <a class="btn-primary" href={withBase(`/chapters/${firstChapter.id}/`)}>
+            <span>从序章开始阅读</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14" />
+              <path d="m12 5 7 7-7 7" />
+            </svg>
+          </a>
+        )}
+        <a class="btn-secondary" href="#catalog">浏览目录</a>
+      </div>
+    </section>
+
+    <div class="resume-banner" id="resume-banner" aria-live="polite">
+      <div class="resume-info">
+        <span class="resume-label">上次阅读</span>
+        <span class="resume-title" id="resume-title"></span>
+      </div>
+      <a class="resume-action" id="resume-link" href="#">继续阅读 →</a>
+    </div>
+
+    <section id="catalog">
+      <div class="section-head">
+        <h2 class="section-title">目录</h2>
+        <span class="section-meta" id="read-summary">共 {chapters.length} 篇连载</span>
+      </div>
+
+      <div class="chapter-list">
+        {chapters.map((chapter) => {
+          const numText = String(chapter.data.order).padStart(2, '0');
+          return (
+            <a
+              class="chapter-card"
+              href={withBase(`/chapters/${chapter.id}/`)}
+              data-chapter-id={chapter.id}
+            >
+              <div class="chapter-num" aria-hidden="true">{numText}</div>
+              <div class="chapter-body">
+                <div class="chapter-top">
+                  <h3 class="chapter-title">{chapter.data.title}</h3>
+                  <span class="lab-badge">{chapter.data.labCode}</span>
+                  <span class="read-badge">已读</span>
+                </div>
+                <p class="chapter-excerpt">{chapter.data.excerpt}</p>
+                <div class="chapter-meta">
+                  <span>{chapter.data.date}</span>
+                  <span>{chapter.data.wordCount.toLocaleString('zh-CN')} 字</span>
+                  <span>约 {chapter.data.readingMinutes} 分钟</span>
+                </div>
+              </div>
+              <div class="chapter-arrow" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </div>
+            </a>
+          );
+        })}
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>ICS' ink · 为安静的长文阅读而建</p>
+    <p>支持浅色 / 护眼 / 墨黑三种主题与本地阅读进度记忆</p>
+  </footer>
+
+  <script is:inline define:vars={{ chaptersMeta: chapters.map((c) => ({ id: c.id, title: c.data.title, label: c.data.chapterLabel, url: withBase(`/chapters/${c.id}/`) })) }}>
+    (() => {
+      const PREFS_KEY = 'ics-ink:prefs';
+      const STATE_KEY = 'ics-ink:progress';
+      const THEMES = ['light', 'sepia', 'dark'];
+      const THEME_LABELS = { light: '纸白', sepia: '护眼', dark: '墨黑' };
+
+      const html = document.documentElement;
+      const toggleBtn = document.getElementById('home-theme-toggle');
+      const themeLabel = document.getElementById('home-theme-label');
+
+      const updateLabel = () => {
+        if (themeLabel) {
+          themeLabel.textContent = THEME_LABELS[html.dataset.theme] || '主题';
+        }
+      };
+      updateLabel();
+
+      if (toggleBtn) {
+        toggleBtn.addEventListener('click', () => {
+          const idx = THEMES.indexOf(html.dataset.theme);
+          const next = THEMES[(idx + 1) % THEMES.length];
+          html.dataset.theme = next;
+          try {
+            const prefs = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+            prefs.theme = next;
+            localStorage.setItem(PREFS_KEY, JSON.stringify(prefs));
+          } catch {}
+          updateLabel();
+        });
+      }
+
+      // Restore reading progress & read badges
+      try {
+        const state = JSON.parse(localStorage.getItem(STATE_KEY) || '{}');
+        const readSet = new Set(state.read || []);
+        const cards = document.querySelectorAll('.chapter-card[data-chapter-id]');
+        cards.forEach((card) => {
+          const id = card.getAttribute('data-chapter-id');
+          if (readSet.has(id)) {
+            card.setAttribute('data-read', 'done');
+          }
+        });
+
+        const readSummary = document.getElementById('read-summary');
+        if (readSummary && readSet.size > 0) {
+          readSummary.textContent = `已读 ${readSet.size} / ${chaptersMeta.length} 篇`;
+        }
+
+        if (state.lastChapter) {
+          const meta = chaptersMeta.find((c) => c.id === state.lastChapter);
+          const banner = document.getElementById('resume-banner');
+          const titleEl = document.getElementById('resume-title');
+          const linkEl = document.getElementById('resume-link');
+          if (meta && banner && titleEl && linkEl) {
+            const pct = typeof state.lastPct === 'number' ? Math.round(state.lastPct) : 0;
+            titleEl.textContent = `${meta.label} · ${meta.title}${pct > 0 ? `（${pct}%）` : ''}`;
+            linkEl.href = meta.url;
+            banner.classList.add('visible');
+          }
+        }
+      } catch {}
+    })();
+  </script>
+</BaseLayout>

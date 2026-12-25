@@ -1,0 +1,46 @@
+---
+import '../styles/global.css';
+import { withBase } from '../utils/url';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = '《我怎么可能成为 ICS 的恋人，不行不行！》—— 从初见到 LabTest 的九篇连载阅读站。',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-font="serif" data-width="normal" data-leading="normal">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+    <title>{title}</title>
+    <script is:inline>
+      (() => {
+        try {
+          const prefs = JSON.parse(localStorage.getItem('ics-ink:prefs') || '{}');
+          const html = document.documentElement;
+          const prefersDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          const theme = prefs.theme || (prefersDark ? 'dark' : 'light');
+          html.dataset.theme = theme;
+          if (prefs.font) html.dataset.font = prefs.font;
+          if (prefs.width) html.dataset.width = prefs.width;
+          if (prefs.leading) html.dataset.leading = prefs.leading;
+          if (prefs.size) html.style.setProperty('--reader-size', `${prefs.size}px`);
+        } catch {
+          // Ignore storage errors
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
